@@ -278,7 +278,7 @@ async function loadAll(silent=false){
     S.stForm={...S.st};
     S.menuPool=kv.menuPool||DEF_MENU;
     S.meals={};rows.forEach(r=>{if(r.key.startsWith('meal:'))S.meals[r.key.slice(5)]=r.value||{};});
-    if(!kv.migrated_v2)await migrateV2(kv);
+    if(!kv.migrated_v2&&!S._migrating){S._migrating=true;await migrateV2(kv);S._migrating=false;}
     S.today=todayStr();
     await loadEvents();
     await ensureRange(S.today,S.today,false);
@@ -299,6 +299,13 @@ async function ensureRange(from,to,rend=true){
 // 처음 한 번만: 옛 데이터(주간 시간표, 학사/진료/휴교)를 모두 events 한 곳으로 옮김
 const instRow=(date,title,category)=>({title:title||'',start_date:date,end_date:null,time:null,category,memo:null,is_multi_day:false,repeat_type:'none',show_dday:false,reads:{}});
 async function migrateV2(kv){
+  // 이미 일정이 있으면 옮기지 않음 (중복 방지)
+  try{
+    const exist=await sbGet('events','select=id&limit=1');
+    if(exist.length){await sbUpsert('app_data',{key:'migrated_v2',value:true},'key');return;}
+    // 먼저 '완료' 표시를 남겨서 다른 사람이 동시에 다시 넣지 않도록 함
+    await sbUpsert('app_data',{key:'migrated_v2',value:true},'key');
+  }catch(e){console.error(e);return;}
   const rows=[];
   const sched=kv.schedule||DEF_SC;
   Object.keys(sched).forEach(day=>{
@@ -310,7 +317,6 @@ async function migrateV2(kv){
   (kv.holidays||[]).forEach(e=>rows.push(instRow(e.date,e.label,'holiday')));
   try{
     if(rows.length)await sbPost('events',rows);
-    await sbUpsert('app_data',{key:'migrated_v2',value:true},'key');
     kv.migrated_v2=true;
   }catch(e){console.error(e);showToast('⚠️ 기존 데이터 옮기기 실패');}
 }
