@@ -13,11 +13,11 @@
 <link rel="manifest" href="manifest.json"/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css"/>
 <style>
-:root{--bg:#F5F7FA;--card:#fff;--accent:#0F766E;--a2:#14B8A6;--a3:#115E59;--green:#059669;--yellow:#D97706;--red:#DC2626;--blue:#2563EB;--text:#111827;--text2:#6B7280;--text3:#9CA3AF;--border:#E5E7EB;--shadow:0 2px 12px rgba(124,58,237,.1);--r:14px;}
+:root{--maxw:100%;--bg:#F5F7FA;--card:#fff;--accent:#0F766E;--a2:#14B8A6;--a3:#115E59;--green:#059669;--yellow:#D97706;--red:#DC2626;--blue:#2563EB;--text:#111827;--text2:#6B7280;--text3:#9CA3AF;--border:#E5E7EB;--shadow:0 2px 12px rgba(124,58,237,.1);--r:14px;}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{font-family:'Pretendard','Nanum Gothic',sans-serif;background:var(--bg);min-height:100vh;padding-bottom:90px;color:var(--text);}
 button{font-family:inherit;}
-.hdr{background:#fff;border-bottom:1px solid #E2E8F0;padding:max(44px,env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:100;}
+.hdr{background:#fff;border-bottom:1px solid #E2E8F0;padding-left:max(18px,calc(50% - var(--maxw)/2 + 18px));padding-right:max(18px,calc(50% - var(--maxw)/2 + 18px));padding:max(44px,env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:100;}
 .hdr-school{font-size:11px;color:#64748B;}
 .hdr-name{font-size:20px;font-weight:800;color:#111827;}
 .hdr-sub{font-size:12px;color:#64748B;margin-top:3px;}
@@ -43,10 +43,10 @@ button{font-family:inherit;}
 .banner-t{font-size:10px;font-weight:800;color:#795548;}
 .banner-b{font-size:13px;font-weight:700;color:#3E2723;}
 
-.pad{padding:8px 14px 16px;}
+.pad{padding:8px 14px 16px;max-width:var(--maxw);margin:0 auto;}
 .today-sum{margin:10px 0 2px;background:#fff;border-radius:12px;padding:10px 13px;font-size:13px;color:#334155;box-shadow:var(--shadow);}
 .today-sum b{color:#0F766E;}
-.quick{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:450;background:#fff;border:1.5px solid #CBD5E1;border-radius:24px;display:flex;align-items:center;padding:4px 4px 4px 16px;box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.quick{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(min(100%,var(--maxw)) - 24px);z-index:450;background:#fff;border:1.5px solid #CBD5E1;border-radius:24px;display:flex;align-items:center;padding:4px 4px 4px 16px;box-shadow:0 4px 16px rgba(0,0,0,.08);}
 .quick input{flex:1;border:none;outline:none;font-size:14px;font-family:inherit;background:transparent;min-width:0;}
 .quick button{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;}
 .cal-wrap{padding-bottom:150px;}
@@ -102,9 +102,9 @@ button{font-family:inherit;}
 .cal-dots{display:flex;gap:2px;margin-top:2px;justify-content:center;flex-wrap:wrap;min-height:6px;}
 .caldot{display:inline-block;width:5px;height:5px;border-radius:50%;}
 
-.fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));right:16px;z-index:400;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;font-size:28px;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.45);}
+.fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));right:max(16px,calc(50% - var(--maxw)/2 + 16px));z-index:400;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;font-size:28px;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.45);}
 
-.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);border-top:1px solid var(--border);display:flex;z-index:500;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 20px rgba(0,0,0,.08);}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,var(--maxw));background:rgba(255,255,255,.97);border-top:1px solid var(--border);display:flex;z-index:500;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 20px rgba(0,0,0,.08);}
 .bnav-btn{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;border:none;background:none;cursor:pointer;gap:2px;}
 .bnav-btn.on{background:#F0FDFA;}
 .bnav-btn.on::before{content:'';position:absolute;top:0;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--accent);}
@@ -145,6 +145,33 @@ button{font-family:inherit;}
 
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(30,27,75,.92);color:#fff;padding:10px 20px;border-radius:30px;font-size:14px;z-index:3000;white-space:nowrap;pointer-events:none;}
 .foot{text-align:center;padding:14px;font-size:11px;color:var(--text3);}
+
+/* ── 태블릿 (768px 이상) ── */
+@media (min-width:768px){
+  :root{--maxw:720px;}
+  .cal-day{min-height:104px;}
+  .cal-tt{font-size:11px;}
+  .cal-dn{font-size:14px;}
+  .mdl{border-radius:22px;max-width:560px;}
+  .ov{align-items:center;}
+  .mdl-handle{display:none;}
+  .bnav-lbl{font-size:12px;}
+}
+/* ── PC (1024px 이상) ── */
+@media (min-width:1024px){
+  :root{--maxw:1120px;}
+  .cal-day{min-height:128px;}
+  .cal-tt{font-size:12px;padding:2px 4px;}
+  .cal-dn{font-size:15px;}
+  .cal-more{font-size:11px;}
+  .week-pad{padding-top:14px;}
+  .week-body{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start;}
+  .week-body .day-sel{flex-direction:column;overflow:visible;gap:8px;}
+  .week-body .day-btn{flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:14px;}
+  .set-pad{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;}
+  .set-pad .sec-box.wide{grid-column:1 / -1;}
+  .quick{width:calc(min(100%,var(--maxw)) - 24px);}
+}
 </style>
 </head>
 <body>
@@ -594,15 +621,15 @@ function rWeek(){
   const vd=S.viewDate;
   const items=itemsOn(vd);
   const inst=S.events.filter(e=>['academic','clinic','holiday'].includes(e.category)&&e.start_date>=days[0]&&e.start_date<=days[6]).sort((a,b)=>a.start_date.localeCompare(b.start_date));
-  return `<div class="pad">
+  return `<div class="pad week-pad">
     <div class="cal-nav"><button class="cal-nav-btn" onclick="weekNav(-1)">‹</button><span class="cal-month">${fmtKo(days[0])} ~ ${fmtKo(days[6])}</span><button class="cal-nav-btn" onclick="weekNav(1)">›</button></div>
-    <div class="day-sel">${days.map(d=>{const p=parse(d);return `<button class="day-btn ${d===vd?'on':''}" onclick="pickViewDate('${d}')">${DAYS[p.getDay()]}<br>${p.getDate()}</button>`;}).join('')}</div>
-    <div class="sec-title">${fmtKoFull(vd)}</div>
+    <div class="week-body"><div class="day-sel">${days.map(d=>{const p=parse(d);return `<button class="day-btn ${d===vd?'on':''}" onclick="pickViewDate('${d}')">${DAYS[p.getDay()]}<br>${p.getDate()}</button>`;}).join('')}</div>
+    <div class="week-main"><div class="sec-title">${fmtKoFull(vd)}</div>
     ${items.length?items.map(e=>itemCard(vd,e)).join(''):'<div class="empty">일정이 없어요</div>'}
     <button class="add-btn" onclick="openAdd('${vd}')">＋ 이 날 일정 추가</button>
     ${mealBox(vd)}
     ${inst.length?`<div class="sec-title">📆 이번 주 학사·진료·휴교</div><div class="sec-box" style="padding:6px 14px">${inst.map(e=>`<div style="padding:7px 0;border-bottom:1px solid #F3F4F6;font-size:12px"><b style="color:${colorOf(e)}">${fmtKo(e.start_date)}</b> ${esc(e.title)}</div>`).join('')}</div>`:''}
-  </div>`;
+  </div></div></div>`;
 }
 
 function rCal(){
@@ -653,7 +680,7 @@ function rSet(){
   const all=[...S.events].filter(fn).sort((a,b)=>
     (wk(a.start_date)-wk(b.start_date))||tkey(a).localeCompare(tkey(b))||a.start_date.localeCompare(b.start_date));
   const fld=(k,l,t='text')=>`<div><label class="fl">${l}</label><input class="fi" type="${t}" value="${attr(S.stForm[k])}" oninput="S.stForm['${k}']=this.value"/></div>`;
-  return `<div class="pad">
+  return `<div class="pad set-pad">
     <div class="sec-box">
       <div class="sec-title" style="margin-top:0">🏫 기본 정보</div>
       <div class="fr2">${fld('childName','아이 이름')}${fld('schoolName','학교명')}</div>
@@ -669,7 +696,7 @@ function rSet(){
         <button class="btn-s" onclick="addMenuItem()">추가</button>
       </div>
     </div>
-    <div class="sec-box">
+    <div class="sec-box wide">
       <div class="sec-title" style="margin-top:0">🗂 전체 일정 (${all.length})</div>
       <div class="chips" style="margin:0 0 10px">${EV_FILTERS.map(([k,l,f])=>`<button class="chip ${S.evFilter===k?'on':''}" onclick="setEvFilter('${k}')">${l} ${S.events.filter(f).length}</button>`).join('')}</div>
       ${all.map(e=>{const di=parse(e.start_date).getDay();return `<div class="mgr-item">
