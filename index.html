@@ -25,7 +25,6 @@ button{font-family:inherit;}
 .hdr-row{display:flex;justify-content:flex-end;margin-top:8px;gap:8px;}
 .hdr-btns{display:flex;gap:6px;}
 .hdr-btn{background:#F1F5F9;border:1px solid #E2E8F0;color:#334155;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:700;}
-.hdr-btn.notif-on{background:#CCFBF1;color:#0F766E;}
 
 .dday-strip{display:flex;gap:8px;padding:10px 14px 2px;overflow-x:auto;}
 .dday-card{flex-shrink:0;border-radius:12px;padding:9px 14px;min-width:110px;cursor:pointer;color:#fff;}
@@ -102,8 +101,6 @@ button{font-family:inherit;}
 .cal-day.today.sun .cal-dn,.cal-day.today.sat .cal-dn{color:#fff;}
 .cal-dots{display:flex;gap:2px;margin-top:2px;justify-content:center;flex-wrap:wrap;min-height:6px;}
 .caldot{display:inline-block;width:5px;height:5px;border-radius:50%;}
-.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0;font-size:10px;color:var(--text3);}
-.legend span{display:flex;align-items:center;gap:3px;}
 
 .fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));right:16px;z-index:400;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;font-size:28px;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.45);}
 
@@ -280,7 +277,7 @@ const S={
   today:todayStr(),
   editMemo:null,memoTmp:'',mealFocus:'lunch',
   modal:null,mf:{},editId:null,
-  confCb:null,loading:true,notifOn:false,notifSch:{},_rt:null
+  confCb:null,loading:true,_rt:null
 };
 
 // ════════════════════════════
@@ -303,7 +300,7 @@ async function loadAll(silent=false){
     await loadEvents();
     await ensureRange(S.today,S.today,false);
   }catch(err){showToast('⚠️ 불러오기 실패');console.error(err);}
-  S.loading=false;render();scheduleNotifs();
+  S.loading=false;render();
 }
 
 async function loadEvents(){S.events=(await sbGet('events','select=*&order=start_date.asc'))||[];}
@@ -381,34 +378,6 @@ function addMenu(ds,i){
 }
 
 // ════════════════════════════
-//  알림 (오늘 일정, 아침 8시)
-// ════════════════════════════
-// 홈 화면 아이콘 숫자 배지: 오늘 일정 개수 (지원하는 기기에서만 동작)
-function updateBadge(){
-  try{
-    const n=itemsOn(S.today).filter(e=>e.category!=='school').length;   // 하교 제외
-    if(!('setAppBadge' in navigator))return;
-    if(n>0)navigator.setAppBadge(n).catch(()=>{});
-    else navigator.clearAppBadge().catch(()=>{});
-  }catch{}
-}
-function scheduleNotifs(){
-  if(!S.notifOn||!('Notification' in window)||Notification.permission!=='granted')return;
-  const t8=new Date();t8.setHours(8,0,0,0);
-  const wait=t8-Date.now();if(wait<=0)return;
-  const list=itemsOn(S.today);if(!list.length)return;
-  const key='n_'+S.today;if(S.notifSch[key])return;
-  S.notifSch[key]=true;
-  setTimeout(()=>new Notification('📅 오늘의 일정',{body:list.map(e=>e.title).join(', ')}),wait);
-}
-function reqNotif(){
-  if(!('Notification' in window)){showToast('알림을 지원하지 않는 브라우저입니다');return;}
-  const enable=()=>{S.notifOn=true;scheduleNotifs();showToast('🔔 알림·배지 켜짐');render();};
-  if(Notification.permission==='granted')return enable();
-  Notification.requestPermission().then(p=>p==='granted'?enable():showToast('알림 권한이 거부됐습니다'));
-}
-
-// ════════════════════════════
 //  탭 / 달력 / 주간 이동
 // ════════════════════════════
 function setTab(t){
@@ -439,18 +408,28 @@ function jumpCal(ds){
 function openAdd(ds){
   const d=ds||(S.tab==='cal'&&S.calSel)||(S.tab==='week'&&S.viewDate)||S.today;
   S.editId=null;
-  S.mf={title:'',date:d,end:'',t1:'',t2:'',repeat:'none',cat:'etc',memo:'',dday:false};
+  S.mf={title:'',date:d,end:'',t1:'',t2:'',repeat:'none',wds:[],cat:'etc',memo:'',dday:false};
   S.modal='ev';renderModal();
 }
 function openEdit(id){
   const e=S.events.find(x=>String(x.id)===String(id));if(!e)return;
   const[t1='',t2='']=(e.time||'').split(/[–-]/).map(s=>s.trim());
   S.editId=e.id;
-  S.mf={title:e.title||'',date:e.start_date,end:e.end_date||'',t1,t2,repeat:e.repeat_type||'none',cat:e.category||'etc',memo:e.memo||'',dday:!!e.show_dday};
+  S.mf={title:e.title||'',date:e.start_date,end:e.end_date||'',t1,t2,repeat:e.repeat_type||'none',wds:[parse(e.start_date).getDay()],cat:e.category||'etc',memo:e.memo||'',dday:!!e.show_dday};
   S.modal='ev';renderModal();
 }
 function closeModal(){S.modal=null;S.editId=null;renderModal();}
-function setRep(v){S.mf.repeat=v;renderModal();}
+function setRep(v){
+  S.mf.repeat=v;
+  if(v==='weekly'&&!(S.mf.wds||[]).length)S.mf.wds=[parse(S.mf.date).getDay()];
+  renderModal();
+}
+function toggleWd(i){
+  const w=S.mf.wds||[];
+  S.mf.wds=w.includes(i)?(w.length>1?w.filter(x=>x!==i):w):[...w,i].sort((a,b)=>a-b);
+  renderModal();
+}
+function nextOn(ds,w){const d=parse(ds);while(d.getDay()!==w)d.setDate(d.getDate()+1);return fmt(d);}
 function setDate(ds){S.mf.date=ds;renderModal();}
 function pickPreset(i){const[n,c]=PRESETS[i];S.mf.title=n;S.mf.cat=c;renderModal();}
 
@@ -482,6 +461,8 @@ function renderModal(){
     <div class="fr"><label class="fl">반복</label>
       <div class="chips">${REPS.map(([v,l])=>`<button class="chip ${rep===v?'on':''}" onclick="setRep('${v}')">${l}</button>`).join('')}</div>
     </div>
+    ${rep==='weekly'?`<div class="fr"><label class="fl">요일 (여러 개 고를 수 있어요)</label>
+      <div class="chips">${DAYS.map((d,i)=>`<button class="chip ${(f.wds||[]).includes(i)?'on':''}" onclick="toggleWd(${i})">${d}</button>`).join('')}</div></div>`:''}
     <div class="fr"><label class="fl">${dateLbl}</label>
       <div class="chips">
         <button class="chip" onclick="setDate('${S.today}')">오늘</button>
@@ -525,10 +506,17 @@ async function submitEv(){
     repeat_type:rt,show_dday:!!f.dday,reads:{}
   };
   const id=S.editId;
+  // 매주 + 여러 요일: 요일마다 첫 날짜를 따로 잡아 한 번에 저장
+  let starts=[f.date];
+  if(rt==='weekly'){
+    const wds=(f.wds&&f.wds.length)?f.wds:[parse(f.date).getDay()];
+    starts=id?[nextOn(f.date,wds[0])]:wds.map(w=>nextOn(f.date,w));
+  }
+  const rows=starts.map(sd=>({...body,start_date:sd}));
   closeModal();
   try{
-    if(id)await sbPatch('events',id,body);
-    else await sbPost('events',body);
+    if(id)await sbPatch('events',id,rows[0]);
+    else await sbPost('events',rows);
     showToast('✅ 저장됐어요');
   }catch(e){showToast('⚠️ 저장 실패');console.error(e);}
   // 저장 후 다시 읽으면 달력·오늘·주간 화면이 모두 바로 갱신됨
@@ -596,22 +584,6 @@ function mealBox(ds){
   </div>`;
 }
 
-function rToday(){
-  const all=itemsOn(S.today);                                  // 오늘 일정 전체 (하교 포함)
-  const badge=all.filter(e=>e.category!=='school');            // 배지 기준 (하교 제외)
-  const list=badge.length
-    ?badge.map(e=>`<div style="font-size:14px;padding:4px 0;border-bottom:1px dashed #E9E5F5"><span class="tm">${esc(e.time||'시간 없음')}</span> &nbsp;<b>${esc(e.title)}</b> <span class="ct">${catLbl(e)}</span></div>`).join('')
-    :'<div class="ct">배지에 세는 일정이 없어요</div>';
-  return `<div class="pad">
-    <div class="sec-box" style="border:2px solid var(--accent);margin-top:8px">
-      <div class="sec-title" style="margin:0 0 6px">🔔 홈 화면 배지 숫자 ${badge.length} = 오늘 일정 ${badge.length}개 (하교 제외)</div>
-      ${list}
-    </div>
-    <div class="sec-title">📋 오늘 전체 일정 (${all.length})</div>
-    ${all.length?all.map(e=>itemCard(S.today,e)).join(''):'<div class="empty">😊 오늘 등록된 일정이 없어요<br><small>＋ 버튼으로 추가할 수 있어요</small></div>'}
-    ${mealBox(S.today)}
-  </div>`;
-}
 function rWeek(){
   const days=weekDays();
   if(!days.includes(S.viewDate))S.viewDate=days.includes(S.today)?S.today:days[0];
@@ -646,7 +618,6 @@ function rCal(){
       <div class="cal-dn">${d}</div>${titles}</div>`;
   }
   const todayAll=itemsOn(S.today);
-  const legend=Object.values(CATS).map(c=>`<span><i class="caldot" style="background:${c.c}"></i>${c.l.split(' ').slice(1).join(' ')}</span>`).join('');
   return `<div class="pad cal-wrap">
     <div class="today-sum">오늘 <b>${fmtKoFull(S.today)}</b> · 일정 ${todayAll.length}개</div>
     <div class="cal-nav"><button class="cal-nav-btn" onclick="calMove(-1)">‹</button><span class="cal-month">${y}년 ${m}월</span><button class="cal-nav-btn" onclick="calMove(1)">›</button></div>
@@ -654,7 +625,6 @@ function rCal(){
       <div class="cal-dow">${DAYS.map((d,i)=>`<div class="cal-dow-cell" style="${i===0?'color:var(--red)':i===6?'color:var(--blue)':''}">${d}</div>`).join('')}</div>
       <div class="cal-days">${cells}</div>
     </div>
-    <div class="legend">${legend}</div>
   </div>
   <div class="quick">
     <input id="quickTitle" placeholder="제목만 쳐도 등록돼요 (${S.calSel?fmtKo(S.calSel):'오늘'})" onkeydown="if(event.key==='Enter')quickAdd()"/>
@@ -727,7 +697,7 @@ function render(){
 
   let body='';
   if(S.loading)body='<div class="pad"><div class="empty">⏳ 불러오는 중...</div></div>';
-  else body=({today:rToday,week:rWeek,cal:rCal,set:rSet})[S.tab]();
+  else body=({week:rWeek,cal:rCal,set:rSet})[S.tab]();
 
   const ddayHtml=dd.length?`<div class="dday-strip">${dd.map(e=>{
       const d=dday(e);const cls=d<0?'past':d===0?'today-d':'future';
@@ -743,7 +713,6 @@ function render(){
     })():'';
 
   if(S.modal==='day')renderModal();
-  updateBadge();
   $('fab').style.display=S.tab==='cal'?'none':'flex';   // 달력 탭은 아래 입력줄 사용
   $('app').innerHTML=`
   <div class="hdr">
@@ -751,7 +720,6 @@ function render(){
     <div class="hdr-name">🌟 ${esc(st.childName)} 스케쥴</div>
     <div class="hdr-sub">담임 ${esc(st.teacherName)} 선생님 <a class="hdr-tel" href="tel:${tel}">📞 ${esc(st.teacherPhone)}</a></div>
     <div class="hdr-row"><div class="hdr-btns">
-      <button class="hdr-btn ${S.notifOn?'notif-on':''}" onclick="reqNotif()">🔔</button>
       <button class="hdr-btn" onclick="loadAll()">🔄</button>
     </div></div>
   </div>
@@ -760,7 +728,7 @@ function render(){
   ${upHtml}
   ${body}
   <div class="bnav">
-    ${[['cal','📅','달력'],['week','📆','주간'],['set','⚙️','설정']].map(([t,ico,lbl])=>`
+    ${[['week','📆','주간'],['cal','📅','월간'],['set','⚙️','설정']].map(([t,ico,lbl])=>`
       <button class="bnav-btn ${S.tab===t?'on':'off'}" onclick="setTab('${t}')"><span class="bnav-ico">${ico}</span><span class="bnav-lbl">${lbl}</span></button>`).join('')}
   </div>
   <div class="foot">실시간 동기화 · 3명이 같은 데이터를 함께 사용해요</div>`;
