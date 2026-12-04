@@ -380,7 +380,7 @@ function addMenu(ds,i){
 // 홈 화면 아이콘 숫자 배지: 오늘 일정 개수 (지원하는 기기에서만 동작)
 function updateBadge(){
   try{
-    const n=itemsOn(S.today).length;
+    const n=itemsOn(S.today).filter(e=>e.category!=='school').length;   // 하교 제외
     if(!('setAppBadge' in navigator))return;
     if(n>0)navigator.setAppBadge(n).catch(()=>{});
     else navigator.clearAppBadge().catch(()=>{});
@@ -591,14 +591,21 @@ function mealBox(ds){
 }
 
 function rToday(){
-  const items=itemsOn(S.today);
+  const all=itemsOn(S.today);                                  // 오늘 일정 전체 (하교 포함)
+  const badge=all.filter(e=>e.category!=='school');            // 배지 기준 (하교 제외)
+  const list=badge.length
+    ?badge.map(e=>`<div style="font-size:14px;padding:4px 0;border-bottom:1px dashed #E9E5F5"><span class="tm">${esc(e.time||'시간 없음')}</span> &nbsp;<b>${esc(e.title)}</b> <span class="ct">${catLbl(e)}</span></div>`).join('')
+    :'<div class="ct">배지에 세는 일정이 없어요</div>';
   return `<div class="pad">
-    <div class="sec-title">📋 오늘 일정 (${items.length})</div>
-    ${items.length?items.map(e=>itemCard(S.today,e)).join(''):'<div class="empty">😊 오늘 등록된 일정이 없어요<br><small>＋ 버튼으로 추가할 수 있어요</small></div>'}
+    <div class="sec-box" style="border:2px solid var(--accent);margin-top:8px">
+      <div class="sec-title" style="margin:0 0 6px">🔔 홈 화면 배지 숫자 ${badge.length} = 오늘 일정 ${badge.length}개 (하교 제외)</div>
+      ${list}
+    </div>
+    <div class="sec-title">📋 오늘 전체 일정 (${all.length})</div>
+    ${all.length?all.map(e=>itemCard(S.today,e)).join(''):'<div class="empty">😊 오늘 등록된 일정이 없어요<br><small>＋ 버튼으로 추가할 수 있어요</small></div>'}
     ${mealBox(S.today)}
   </div>`;
 }
-
 function rWeek(){
   const days=weekDays();
   if(!days.includes(S.viewDate))S.viewDate=days.includes(S.today)?S.today:days[0];
