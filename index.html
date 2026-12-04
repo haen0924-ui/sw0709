@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,viewport-fit=cover"/>
-<title>스케쥴 관리</title>
+<title>선우 생활기록</title>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="선우 일정"/>
+<meta name="apple-mobile-web-app-title" content="선우 생활기록"/>
 <meta name="theme-color" content="#5B21B6"/>
 <link rel="apple-touch-icon" href="icon.png"/>
 <link rel="manifest" href="manifest.json"/>
@@ -46,7 +46,7 @@ button{font-family:inherit;}
 .pad{padding:8px 14px 16px;max-width:var(--maxw);margin:0 auto;}
 .today-sum{margin:10px 0 2px;background:#fff;border-radius:12px;padding:10px 13px;font-size:13px;color:#334155;box-shadow:var(--shadow);}
 .today-sum b{color:#0F766E;}
-.quick{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(min(100%,var(--maxw)) - 24px);z-index:450;background:#fff;border:1.5px solid #CBD5E1;border-radius:24px;display:flex;align-items:center;padding:4px 4px 4px 16px;box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.quick{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(min(100%,var(--maxw)) - 24px);z-index:450;background:#fff;border:1.5px solid #CBD5E1;border-radius:24px;display:flex;align-items:center;padding:4px 4px 4px 16px;box-shadow:0 4px 16px rgba(0,0,0,.08);}
 .quick input{flex:1;border:none;outline:none;font-size:14px;font-family:inherit;background:transparent;min-width:0;}
 .quick button{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;}
 .cal-wrap{padding-bottom:150px;}
@@ -102,7 +102,7 @@ button{font-family:inherit;}
 .cal-dots{display:flex;gap:2px;margin-top:2px;justify-content:center;flex-wrap:wrap;min-height:6px;}
 .caldot{display:inline-block;width:5px;height:5px;border-radius:50%;}
 
-.fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));right:max(16px,calc(50% - var(--maxw)/2 + 16px));z-index:400;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;font-size:28px;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.45);}
+.fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));right:max(16px,calc(50% - var(--maxw)/2 + 16px));z-index:400;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;font-size:28px;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.45);}
 
 .bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,var(--maxw));background:rgba(255,255,255,.97);border-top:1px solid var(--border);display:flex;z-index:500;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 20px rgba(0,0,0,.08);}
 .bnav-btn{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;border:none;background:none;cursor:pointer;gap:2px;}
@@ -172,6 +172,85 @@ button{font-family:inherit;}
   .set-pad .sec-box.wide{grid-column:1 / -1;}
   .quick{width:calc(min(100%,var(--maxw)) - 24px);}
 }
+
+.seg{display:flex;background:#F1F5F9;border-radius:12px;padding:4px;margin:10px 0 4px;}
+.seg button{flex:1;border:none;background:none;padding:9px;border-radius:9px;font-weight:700;color:#64748B;cursor:pointer;font-family:inherit;}
+.seg button.on{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.meal-tools{margin:6px 0 10px;}
+.meal-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+.meal-day{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);}
+.meal-day.sun .md-h{color:var(--red);}
+.meal-day.sat .md-h{color:var(--blue);}
+.md-h{font-size:13px;font-weight:800;margin-bottom:6px;}
+.md-r{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;margin-bottom:4px;font-size:12px;color:#475569;}
+.md-in{border:1.5px solid var(--border);border-radius:8px;padding:6px 8px;font-size:13px;font-family:inherit;width:100%;min-width:0;}
+.md-in:focus{border-color:var(--accent);outline:none;}
+@media (min-width:768px){.meal-grid{grid-template-columns:repeat(2,1fr);}}
+@media (min-width:1024px){.meal-grid{grid-template-columns:repeat(3,1fr);}}
+.wk-row{display:grid;grid-template-columns:52px 1fr;gap:10px;background:#fff;border-radius:12px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow);}
+.wk-click{cursor:pointer;}
+.wk-d{text-align:center;font-weight:800;font-size:13px;color:#334155;cursor:pointer;line-height:1.4;padding-top:2px;}
+.wk-d.sun{color:var(--red);}
+.wk-d.sat{color:var(--blue);}
+.wk-it{font-size:13px;padding:3px 0 3px 8px;border-left:3px solid #CBD5E1;margin-bottom:4px;}
+.wk-c{min-width:0;}
+.home-pad{padding-bottom:150px;}
+.hm-card{background:#0F766E;color:#fff;border-radius:22px;padding:18px 18px 14px;margin:6px 0 12px;cursor:pointer;}
+.hm-item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.3);}
+.hm-item:last-of-type{border-bottom:none;}
+.hm-time{font-size:22px;font-weight:700;}
+.hm-title{font-size:17px;margin-top:2px;}
+.hm-empty{font-size:17px;padding:14px 0;}
+.hm-foot{font-size:12px;color:#CCFBF1;margin-top:8px;}
+.hm-meal{font-size:14px;color:#334155;padding:6px 0;}
+.hm-meal b{display:inline-block;width:44px;color:#0F766E;}
+.hm-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0;}
+.hm-big{background:#fff;border:1.5px solid #CBD5E1;border-radius:20px;padding:22px 4px;font-size:14px;font-weight:700;color:#111827;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.hm-big span{font-size:30px;}
+.meal-pad{padding-bottom:110px;}
+.mt-top{display:flex;align-items:center;gap:10px;padding:6px 0 4px;}
+.mt-back{border:1.5px solid #CBD5E1;background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+.mt-title{font-size:16px;font-weight:800;}
+.mt-grid{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;background:#fff;}
+.mt-head{background:#0F766E;color:#fff;text-align:center;font-size:13px;font-weight:700;padding:6px 0;}
+.mt-cell{min-height:110px;border-top:1px solid #E2E8F0;border-left:1px solid #E2E8F0;padding:0 0 6px;cursor:pointer;background:#fff;min-width:0;}
+.mt-empty{background:#F8FAFC;cursor:default;}
+.mt-dn{background:#60A5FA;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:2px 0;}
+.mt-dn.today{background:#0F766E;}
+.mt-items{padding:4px 4px 0;font-size:11px;line-height:1.45;color:#1F2937;word-break:keep-all;}
+.hdr-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.menu-btn{border:1.5px solid #CBD5E1;background:#fff;border-radius:14px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+.hdr-cur{font-size:13px;color:#0F766E;font-weight:700;}
+.mnav-ov{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:940;}
+.mnav-panel{position:fixed;top:0;left:0;bottom:0;width:250px;max-width:80%;background:#fff;z-index:950;padding:56px 14px 20px;box-shadow:4px 0 24px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:6px;}
+.mnav-t{font-size:16px;font-weight:800;margin-bottom:10px;}
+.mnav-item{display:flex;align-items:center;gap:12px;border:none;background:none;padding:12px 10px;border-radius:12px;font-size:16px;font-weight:700;color:#111827;cursor:pointer;font-family:inherit;text-align:left;}
+.mnav-item span{font-size:20px;}
+.mnav-item.on{background:#F0FDFA;color:#0F766E;}
+.beh-pad{padding-bottom:40px;}
+.beh-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px;}
+.beh-chip{border:1.5px solid #CBD5E1;background:#fff;border-radius:16px;padding:7px 11px;font-size:13px;font-weight:600;color:#334155;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;}
+.beh-chip small{font-size:10px;color:#64748B;font-weight:500;}
+.beh-chip.on{background:#0F766E;border-color:#0F766E;color:#fff;}
+.beh-chip.on small{color:#CCFBF1;}
+.beh-lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px;}
+.beh-lv{border:1.5px solid #CBD5E1;background:#fff;border-radius:14px;padding:10px 0;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+.beh-lv.lv1.on{background:#16A34A;color:#fff;border-color:#16A34A;}
+.beh-lv.lv2.on{background:#D97706;color:#fff;border-color:#D97706;}
+.beh-lv.lv3.on{background:#DC2626;color:#fff;border-color:#DC2626;}
+.beh-more{margin:8px 0;border:none;background:none;color:#0F766E;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;padding:4px 0;}
+.beh-rec{border-top:1px solid #F1F5F9;padding:10px 0;}
+.beh-rec-top{display:flex;align-items:center;gap:8px;}
+.beh-tm{font-size:12px;color:#64748B;flex:1;}
+.beh-lvb{font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;color:#fff;}
+.beh-lvb.lv1{background:#16A34A;}
+.beh-lvb.lv2{background:#D97706;}
+.beh-lvb.lv3{background:#DC2626;}
+.beh-del{border:none;background:none;color:#94A3B8;font-size:16px;cursor:pointer;}
+.beh-rec-name{font-size:16px;font-weight:700;margin-top:4px;}
+.beh-rec-memo{font-size:13px;color:#475569;margin-top:3px;}
+.beh-mgr{background:#F8FAFC;border-radius:12px;padding:8px 10px;margin-bottom:6px;}
+.beh-mgr-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #E2E8F0;font-size:14px;}
 </style>
 </head>
 <body>
@@ -301,8 +380,8 @@ const S={
   events:[],            // 모든 일정 (반복/기간/학사/진료/휴교 포함) - 달력은 이 목록을 그대로 읽음
   memos:{},             // 날짜별 특이사항 { 'YYYY-MM-DD': {키:텍스트} }
   meals:{},             // 날짜별 식단 { 'YYYY-MM-DD': {breakfast,lunch,snack,dinner} }
-  menuPool:DEF_MENU,
-  tab:'week',weekOff:0,evFilter:'all',viewDate:null,
+  menuPool:DEF_MENU,weekMode:'sched',
+  tab:'home',weekOff:0,evFilter:'all',viewDate:null,
   calYM:todayStr().slice(0,7),calSel:null,
   today:todayStr(),
   editMemo:null,memoTmp:'',mealFocus:'lunch',
@@ -324,7 +403,9 @@ async function loadAll(silent=false){
     if(kv.settings)S.st={...DEF_ST,...kv.settings};
     S.stForm={...S.st};
     S.menuPool=kv.menuPool||DEF_MENU;
+    S.behList=kv.behList||BEH_DEF;
     S.meals={};rows.forEach(r=>{if(r.key.startsWith('meal:'))S.meals[r.key.slice(5)]=r.value||{};});
+    S.beh={};rows.forEach(r=>{if(r.key.startsWith('beh:'))S.beh[r.key.slice(4)]=Array.isArray(r.value)?r.value:[];});
     if(!kv.migrated_v2&&!S._migrating){S._migrating=true;await migrateV2(kv);S._migrating=false;}
     S.today=todayStr();
     await loadEvents();
@@ -411,8 +492,17 @@ function addMenu(ds,i){
 // ════════════════════════════
 //  탭 / 달력 / 주간 이동
 // ════════════════════════════
+let MENU_OPEN=false;
+function toggleMenu(){MENU_OPEN=!MENU_OPEN;render();}
+function menuHtml(){
+  const items=[['home','🏠','홈'],['week','📆','주간 일정'],['cal','🗓️','월간 달력'],['meal','🍱','식단표'],['beh','📝','행동기록'],['set','⚙️','설정']];
+  return `<div class="mnav-ov" onclick="toggleMenu()"></div><div class="mnav-panel">
+    <div class="mnav-t">메뉴</div>
+    ${items.map(([t,ico,lbl])=>`<button class="mnav-item ${S.tab===t?'on':''}" onclick="setTab('${t}')"><span>${ico}</span>${lbl}</button>`).join('')}
+  </div>`;
+}
 function setTab(t){
-  S.tab=t;S.editMemo=null;
+  S.tab=t;S.editMemo=null;MENU_OPEN=false;
   if(t==='cal'){const r=monthRange(S.calYM);ensureRange(r[0],r[1]);}
   else if(t==='week'){const d=weekDays();ensureRange(d[0],d[6]);}
   render();
@@ -467,6 +557,16 @@ function pickPreset(i){const[n,c]=PRESETS[i];S.mf.title=n;S.mf.cat=c;renderModal
 function renderModal(){
   const root=$('mroot');
   if(!S.modal){root.innerHTML='';return;}
+  if(S.modal==='search'){
+    root.innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="mdl">
+      <div class="mdl-handle"></div>
+      <div class="mdl-title">🔍 검색</div>
+      <input id="s_q" class="fi" value="${attr(S.searchQ||'')}" placeholder="예: 수영, 치료, 특이사항 내용" oninput="S.searchQ=this.value;$('s_res').innerHTML=searchHtml()"/>
+      <div id="s_res" style="margin-top:12px;max-height:55vh;overflow-y:auto">${searchHtml()}</div>
+      <div class="mdl-btns"><button class="mdl-cl" style="flex:1" onclick="closeModal()">닫기</button></div>
+    </div></div>`;
+    return;
+  }
   if(S.modal==='day'){
     const ds=S.calSel,its=itemsOn(ds);
     root.innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="mdl">
@@ -615,21 +715,193 @@ function mealBox(ds){
   </div>`;
 }
 
+function weekRow(d){
+  const p=parse(d),cls=p.getDay()===0?'sun':p.getDay()===6?'sat':'';
+  const head=`<div class="wk-d ${cls}" onclick="pickViewDate('${d}')">${DAYS[p.getDay()]}<br>${p.getDate()}</div>`;
+  if(S.weekMode==='meal'){
+    const mm=S.meals[d]||{};
+    return `<div class="wk-row">${head}<div class="wk-c">${MEALS.map(([k,l,ph])=>`<label class="md-r"><span>${l}</span><input class="md-in" value="${attr(mm[k]||'')}" placeholder="${attr(ph)}" onchange="saveMeal('${d}','${k}',this.value)"/></label>`).join('')}</div></div>`;
+  }
+  const its=itemsOn(d);
+  return `<div class="wk-row wk-click" onclick="pickViewDate('${d}')">${head}<div class="wk-c">${its.length?its.map(e=>`<div class="wk-it" style="border-left-color:${colorOf(e)}"><b>${esc(e.time||'')}</b> ${esc(e.title)}</div>`).join(''):'<span class="ct">일정 없음</span>'}</div></div>`;
+}
+function setWeekMode(m){S.weekMode=m;render();}
+
+const BEH_SLOTS=[['아침','7~9시'],['오전','9~12시'],['점심','12~14시'],['오후','14~18시'],['저녁','18~21시'],['밤','21시 이후']];
+const BEH_LIST=['소리지르기','울음·떼쓰기','물건 던지기','자해(머리 치기 등)','때리기·깨물기','반복 행동(손 흔들기 등)','음식 거부','잠들기 어려움','감각 과민(귀막기 등)','자리 이탈(뛰쳐나감)','기타'];
+const BEH_LV=[[1,'약'],[2,'중'],[3,'강']];
+let BEH_DATE=null;
+const BEH_DEF=BEH_LIST.filter(x=>x!=='기타');
+let BEH={slot:'',name:'',custom:'',lv:2,memo:'',before:'',after:'',open:false,manage:false};
+function behMove(n){BEH_DATE=addDays(BEH_DATE||S.today,n);render();}
+function behPick(k,v){BEH[k]=v;render();}
+function behPickName(i){BEH.name=i<0?'기타':(S.behList||BEH_DEF)[i];render();}
+function behListSave(list){S.behList=list;saveAppData('behList',list);render();}
+function behListAdd(){
+  const v=((($('newBeh')||{}).value)||'').trim();if(!v)return;
+  if(v==='기타'||(S.behList||BEH_DEF).includes(v)){showToast('이미 있는 행동이에요');return;}
+  behListSave([...(S.behList||BEH_DEF),v]);
+}
+function behListDel(i){showConf('이 행동을 목록에서 뺄까요? (지난 기록은 그대로 남아요)',()=>behListSave((S.behList||BEH_DEF).filter((_,j)=>j!==i)));}
+async function behSave(){
+  const ds=BEH_DATE||S.today;
+  const name=BEH.name==='기타'?(BEH.custom||'').trim():BEH.name;
+  if(!BEH.slot){showToast('시간대를 골라 주세요');return;}
+  if(!name){showToast('행동을 골라 주세요');return;}
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),slot:BEH.slot,name,lv:BEH.lv,memo:BEH.memo.trim(),before:BEH.before.trim(),after:BEH.after.trim()};
+  try{
+    const row=(await sbGet('app_data',`key=eq.beh:${ds}&select=value`))[0];   // 다른 사람 기록을 지우지 않도록 다시 읽고 합침
+    const arr=[...(Array.isArray(row&&row.value)?row.value:[]),rec];
+    S.beh[ds]=arr;
+    await sbUpsert('app_data',{key:'beh:'+ds,value:arr},'key');
+    showToast('📝 기록 저장됐어요');
+    BEH.memo='';BEH.before='';BEH.after='';
+  }catch(e){showToast('⚠️ 저장 실패');console.error(e);}
+  render();
+}
+async function behDel(ds,id){
+  try{
+    const row=(await sbGet('app_data',`key=eq.beh:${ds}&select=value`))[0];
+    const arr=(Array.isArray(row&&row.value)?row.value:[]).filter(r=>r.id!==id);
+    S.beh[ds]=arr;
+    await sbUpsert('app_data',{key:'beh:'+ds,value:arr},'key');
+    showToast('삭제했어요');
+  }catch{showToast('⚠️ 삭제 실패');}
+  render();
+}
+function rBeh(){
+  if(!BEH_DATE)BEH_DATE=S.today;
+  const ds=BEH_DATE;
+  const recs=(S.beh&&S.beh[ds])||[];
+  const cnt={};recs.forEach(r=>{cnt[r.name]=(cnt[r.name]||0)+1;});
+  const sumTxt=Object.entries(cnt).map(([k,v])=>`${esc(k)} ${v}회`).join(' · ')||'아직 기록이 없어요';
+  const slotLbl=s=>{const x=BEH_SLOTS.find(([n])=>n===s);return x?`${x[0]} (${x[1]})`:esc(s);};
+  const slots=BEH_SLOTS.map(([n,t])=>`<button class="beh-chip ${BEH.slot===n?'on':''}" onclick="behPick('slot','${n}')">${n}<small>${t}</small></button>`).join('');
+  const LIST=S.behList||BEH_DEF;
+  const names=LIST.map((v,i)=>`<button class="beh-chip ${BEH.name===v?'on':''}" onclick="behPickName(${i})">${esc(v)}</button>`).join('')
+    +`<button class="beh-chip ${BEH.name==='기타'?'on':''}" onclick="behPickName(-1)">기타</button>`;
+  const lvs=BEH_LV.map(([n,l])=>`<button class="beh-lv lv${n} ${BEH.lv===n?'on':''}" onclick="behPick('lv',${n})">${n} ${l}</button>`).join('');
+  const list=recs.length?recs.map(r=>`<div class="beh-rec">
+      <div class="beh-rec-top"><span class="beh-tm">${slotLbl(r.slot)}</span><span class="beh-lvb lv${r.lv}">${(BEH_LV.find(x=>x[0]===r.lv)||[0,''])[1]}</span><button class="beh-del" onclick="showConf('이 기록을 삭제할까요?',()=>behDel('${ds}','${r.id}'))">✕</button></div>
+      <div class="beh-rec-name">${esc(r.name)}</div>
+      ${r.memo?`<div class="beh-rec-memo">📝 ${esc(r.memo)}</div>`:''}
+      ${r.before?`<div class="beh-rec-memo">▸ 앞 상황: ${esc(r.before)}</div>`:''}
+      ${r.after?`<div class="beh-rec-memo">▸ 대응: ${esc(r.after)}</div>`:''}
+    </div>`).join(''):'<div class="ct" style="padding:6px 0">이 날은 아직 기록이 없어요</div>';
+  return `<div class="pad beh-pad">
+    <div class="cal-nav"><button class="cal-nav-btn" onclick="behMove(-1)">‹</button><span class="cal-month">${fmtKoFull(ds)}</span><button class="cal-nav-btn" onclick="behMove(1)">›</button></div>
+    <div class="sec-box"><div class="sec-title" style="margin-top:0">📊 이날 요약</div><div class="ct">${sumTxt}</div></div>
+    <div class="sec-box">
+      <div class="sec-title" style="margin-top:0">🕒 1. 시간대</div>
+      <div class="beh-chips">${slots}</div>
+      <div class="sec-title">🔁 2. 행동 (자주 하는 행동 선택)</div>
+      <div class="beh-chips">${names}</div>
+      <button class="beh-more" onclick="BEH.manage=!BEH.manage;render()">${BEH.manage?'▾':'▸'} 자주 하는 행동 목록 관리</button>
+      ${BEH.manage?`<div class="beh-mgr">${LIST.map((v,i)=>`<div class="beh-mgr-item"><span>${esc(v)}</span><button class="beh-del" onclick="behListDel(${i})">✕</button></div>`).join('')}
+        <div class="memo-row" style="margin-top:8px"><input id="newBeh" class="fi" placeholder="새 행동 이름 (예: 식탁에서 일어나기)" onkeydown="if(event.key==='Enter')behListAdd()"/><button class="btn-s" onclick="behListAdd()">추가</button></div></div>`:''}
+      ${BEH.name==='기타'?`<input class="fi" style="margin-top:8px" placeholder="행동 이름 직접 입력" value="${attr(BEH.custom)}" oninput="BEH.custom=this.value"/>`:''}
+      <div class="sec-title">🎚 3. 강도</div>
+      <div class="beh-lvs">${lvs}</div>
+      <div class="sec-title">✏️ 4. 메모</div>
+      <input class="fi" placeholder="간단히 적어 주세요 (예: 치료 끝나고 그랬음)" value="${attr(BEH.memo)}" oninput="BEH.memo=this.value"/>
+      <button class="beh-more" onclick="BEH.open=!BEH.open;render()">${BEH.open?'▾':'▸'} 자세히 적기 (선택: 앞 상황·대응)</button>
+      ${BEH.open?`<input class="fi" placeholder="앞 상황: 무슨 일이 있었나요?" value="${attr(BEH.before)}" oninput="BEH.before=this.value"/><input class="fi" style="margin-top:6px" placeholder="대응: 어떻게 대응했나요?" value="${attr(BEH.after)}" oninput="BEH.after=this.value"/>`:''}
+      <button class="btn-main" onclick="behSave()">📝 기록 저장</button>
+    </div>
+    <div class="sec-box"><div class="sec-title" style="margin-top:0">📋 이날 기록 (${recs.length})</div>${list}</div>
+    <div class="ct" style="text-align:center;margin-top:6px">앞 상황·행동·대응(ABC) 형식으로 적으면 행동의 패턴을 찾는 데 도움이 돼요</div>
+  </div>`;
+}
+
+function rHome(){
+  const ds=S.today, its=itemsOn(ds), m=S.meals[ds]||{};
+  const list=its.length
+    ?its.map(e=>`<div class="hm-item"><div class="hm-time">${esc(e.time||'시간 없음')}</div><div class="hm-title">${esc(e.title)}</div></div>`).join('')
+    :'<div class="hm-empty">오늘은 일정이 없어요</div>';
+  const meals=[['lunch','점심'],['snack','간식']].map(([k,l])=>`<div class="hm-meal"><b>${l}</b> ${m[k]?esc(m[k]):'<span class="ct">아직 없어요</span>'}</div>`).join('');
+  return `<div class="pad home-pad">
+    <div class="hm-card" onclick="calSel('${ds}')">
+      ${list}
+      <div class="hm-foot">탭하면 그날 일정을 자세히 볼 수 있어요</div>
+    </div>
+    <div class="sec-box"><div class="sec-title" style="margin-top:0">🍱 오늘 식단</div>${meals}</div>
+    <div class="hm-btns">
+      <button class="hm-big" onclick="setTab('week')"><span>📆</span>주간 일정</button>
+      <button class="hm-big" onclick="setTab('meal')"><span>🍱</span>식단</button>
+      <button class="hm-big" onclick="setTab('cal')"><span>🗓️</span>달력보기</button>
+      <button class="hm-big" onclick="setTab('beh')"><span>📝</span>행동기록</button>
+    </div>
+  </div>
+  <div class="quick">
+    <input id="quickTitle" placeholder="제목만 쳐도 오늘 일정에 등록돼요" onkeydown="if(event.key==='Enter')quickAdd()"/>
+    <button onclick="quickAdd()">등록</button>
+  </div>`;
+}
+
+function mealMove(n){
+  const[y,m]=(S.mealYM||S.today.slice(0,7)).split('-').map(Number);
+  S.mealYM=fmt(new Date(y,m-1+n,1)).slice(0,7);render();
+}
+function rMeal(){
+  if(!S.mealYM)S.mealYM=S.today.slice(0,7);
+  const[y,m]=S.mealYM.split('-').map(Number);
+  const last=new Date(y,m,0).getDate();
+  const wk=[];                                  // 월~금 날짜만
+  for(let d=1;d<=last;d++){const w=new Date(y,m-1,d).getDay();if(w>=1&&w<=5)wk.push({d,ds:`${y}-${pad(m)}-${pad(d)}`});}
+  const firstW=new Date(y,m-1,1).getDay();
+  const blanks=(firstW>=1&&firstW<=5)?firstW-1:0;
+  const cells=[...Array(blanks).fill(null),...wk];
+  while(cells.length%5)cells.push(null);
+  const body=cells.map(c=>{
+    if(!c)return '<div class="mt-cell mt-empty"></div>';
+    const m2=S.meals[c.ds]||{};
+    const items=['breakfast','lunch','snack','dinner'].flatMap(k=>(m2[k]||'').split(/[,\n]/)).map(x=>x.trim()).filter(Boolean);
+    const isT=c.ds===S.today;
+    return `<div class="mt-cell" onclick="calSel('${c.ds}')">
+      <div class="mt-dn ${isT?'today':''}">${c.d}</div>
+      <div class="mt-items">${items.map(x=>`<div>${esc(x)}</div>`).join('')}</div>
+    </div>`;
+  }).join('');
+  return `<div class="pad meal-pad">
+    <div class="mt-top"><button class="mt-back" onclick="setTab('home')">‹ 홈</button><span class="mt-title">🍱 ${y}년 ${m}월 식단</span></div>
+    <div class="cal-nav"><button class="cal-nav-btn" onclick="mealMove(-1)">‹</button><span class="cal-month">${m}월</span><button class="cal-nav-btn" onclick="mealMove(1)">›</button></div>
+    <div class="mt-grid">
+      ${['월','화','수','목','금'].map(x=>`<div class="mt-head">${x}</div>`).join('')}
+      ${body}
+    </div>
+    <div class="ct" style="text-align:center;margin-top:8px">날짜를 누르면 그날 식단을 고칠 수 있어요</div>
+  </div>`;
+}
+
 function rWeek(){
   const days=weekDays();
   if(!days.includes(S.viewDate))S.viewDate=days.includes(S.today)?S.today:days[0];
   const vd=S.viewDate;
   const items=itemsOn(vd);
   const inst=S.events.filter(e=>['academic','clinic','holiday'].includes(e.category)&&e.start_date>=days[0]&&e.start_date<=days[6]).sort((a,b)=>a.start_date.localeCompare(b.start_date));
+  const seg=`<div class="seg">
+    <button class="${S.weekMode==='sched'?'on':''}" onclick="setWeekMode('sched')">📅 일정</button>
+    <button class="${S.weekMode==='meal'?'on':''}" onclick="setWeekMode('meal')">🍱 식단</button>
+  </div>`;
   return `<div class="pad week-pad">
     <div class="cal-nav"><button class="cal-nav-btn" onclick="weekNav(-1)">‹</button><span class="cal-month">${fmtKo(days[0])} ~ ${fmtKo(days[6])}</span><button class="cal-nav-btn" onclick="weekNav(1)">›</button></div>
-    <div class="week-body"><div class="day-sel">${days.map(d=>{const p=parse(d);return `<button class="day-btn ${d===vd?'on':''}" onclick="pickViewDate('${d}')">${DAYS[p.getDay()]}<br>${p.getDate()}</button>`;}).join('')}</div>
-    <div class="week-main"><div class="sec-title">${fmtKoFull(vd)}</div>
-    ${items.length?items.map(e=>itemCard(vd,e)).join(''):'<div class="empty">일정이 없어요</div>'}
-    <button class="add-btn" onclick="openAdd('${vd}')">＋ 이 날 일정 추가</button>
-    ${mealBox(vd)}
-    ${inst.length?`<div class="sec-title">📆 이번 주 학사·진료·휴교</div><div class="sec-box" style="padding:6px 14px">${inst.map(e=>`<div style="padding:7px 0;border-bottom:1px solid #F3F4F6;font-size:12px"><b style="color:${colorOf(e)}">${fmtKo(e.start_date)}</b> ${esc(e.title)}</div>`).join('')}</div>`:''}
-  </div></div></div>`;
+    <div class="week-body">
+      <div class="day-sel">${days.map(d=>{const p=parse(d);return `<button class="day-btn ${d===vd?'on':''}" onclick="pickViewDate('${d}')">${DAYS[p.getDay()]}<br>${p.getDate()}</button>`;}).join('')}</div>
+      <div class="week-main">
+        <div class="sec-title">${fmtKoFull(vd)}</div>
+        <div class="sec-box">
+          <div class="sec-title" style="margin-top:0">📋 이날 일정 (${items.length})</div>
+          ${items.length?items.map(e=>itemCard(vd,e)).join(''):'<div class="ct">일정이 없어요</div>'}
+          <button class="add-btn" onclick="openAdd('${vd}')">＋ 이 날 일정 추가</button>
+        </div>
+        ${mealBox(vd)}
+        <div class="sec-title">🗓 1주일 한눈에</div>
+        ${seg}
+        ${days.map(weekRow).join('')}
+        ${inst.length?`<div class="sec-title">📆 이번 주 학사·진료·휴교</div><div class="sec-box" style="padding:6px 14px">${inst.map(e=>`<div style="padding:7px 0;border-bottom:1px solid #F3F4F6;font-size:12px"><b style="color:${colorOf(e)}">${fmtKo(e.start_date)}</b> ${esc(e.title)}</div>`).join('')}</div>`:''}
+      </div>
+    </div>
+  </div>`;
 }
 
 function rCal(){
@@ -728,7 +1000,7 @@ function render(){
 
   let body='';
   if(S.loading)body='<div class="pad"><div class="empty">⏳ 불러오는 중...</div></div>';
-  else body=({week:rWeek,cal:rCal,set:rSet})[S.tab]();
+  else body=({home:rHome,week:rWeek,cal:rCal,set:rSet,meal:rMeal,beh:rBeh})[S.tab]();
 
   const ddayHtml=dd.length?`<div class="dday-strip">${dd.map(e=>{
       const d=dday(e);const cls=d<0?'past':d===0?'today-d':'future';
@@ -744,13 +1016,15 @@ function render(){
     })():'';
 
   if(S.modal==='day')renderModal();
-  $('fab').style.display=S.tab==='cal'?'none':'flex';   // 달력 탭은 아래 입력줄 사용
+  $('fab').style.display=(S.tab==='cal'||S.tab==='meal'||S.tab==='beh')?'none':'flex';   // 달력 탭은 아래 입력줄 사용
   $('app').innerHTML=`
   <div class="hdr">
+    <div class="hdr-top"><button class="menu-btn" onclick="toggleMenu()">☰ 메뉴</button><span class="hdr-cur">${({home:'홈',week:'주간 일정',cal:'월간 달력',meal:'식단표',beh:'행동기록',set:'설정'})[S.tab]||''}</span></div>
     <div class="hdr-school">${esc(st.schoolName)} ${esc(st.grade)} ${esc(st.classNum)}</div>
-    <div class="hdr-name">🌟 ${esc(st.childName)} 스케쥴</div>
+    <div class="hdr-name">🌟 ${esc(st.childName)} 생활기록</div>
     <div class="hdr-sub">담임 ${esc(st.teacherName)} 선생님 <a class="hdr-tel" href="tel:${tel}">📞 ${esc(st.teacherPhone)}</a></div>
     <div class="hdr-row"><div class="hdr-btns">
+      <button class="hdr-btn" onclick="openSearch()" aria-label="검색">🔍</button>
       <button class="hdr-btn" onclick="loadAll()">🔄</button>
     </div></div>
   </div>
@@ -758,12 +1032,64 @@ function render(){
   ${holHtml}
   ${upHtml}
   ${body}
-  <div class="bnav">
-    ${[['week','📆','주간'],['cal','📅','월간'],['set','⚙️','설정']].map(([t,ico,lbl])=>`
-      <button class="bnav-btn ${S.tab===t?'on':'off'}" onclick="setTab('${t}')"><span class="bnav-ico">${ico}</span><span class="bnav-lbl">${lbl}</span></button>`).join('')}
-  </div>
-  <div class="foot">실시간 동기화 · 3명이 같은 데이터를 함께 사용해요</div>`;
+  <div class="foot">실시간 동기화 · 3명이 같은 데이터를 함께 사용해요</div>
+  ${MENU_OPEN?menuHtml():''}`;
 }
+
+// ════════════════════════════
+//  검색
+// ════════════════════════════
+function openSearch(){
+  S.modal='search';S.searchQ='';renderModal();
+  setTimeout(()=>{const e=$('s_q');if(e)e.focus();},50);
+}
+function searchHtml(){
+  const q=(S.searchQ||'').trim().toLowerCase();
+  if(!q)return '<div class="ct" style="padding:10px">제목, 종류, 메모, 특이사항 내용으로 찾아요</div>';
+  const evs=S.events.filter(e=>[e.title,e.memo,catLbl(e)].some(v=>String(v||'').toLowerCase().includes(q)))
+    .sort((a,b)=>a.start_date.localeCompare(b.start_date));
+  const memos=[];
+  Object.keys(S.memos).sort().forEach(ds=>{
+    Object.entries(S.memos[ds]||{}).forEach(([k,v])=>{
+      if(v&&String(v).toLowerCase().includes(q)){
+        const ev=S.events.find(x=>'e'+x.id===k);
+        memos.push({ds,text:v,title:ev?ev.title:''});
+      }
+    });
+  });
+  const evHtml=evs.length
+    ?evs.map(e=>`<div class="mgr-item" style="cursor:pointer" onclick="openEdit('${e.id}')">
+        <div class="ci"><div class="cl">${esc(e.title)}</div>
+        <div class="ct">${e.start_date}${e.repeat_type&&e.repeat_type!=='none'?' · '+esc(repLabel(e)):''} · ${esc(e.time||'시간 없음')} · ${catLbl(e)}</div></div>
+        <span class="ct">✏️</span></div>`).join('')
+    :'<div class="ct">일정이 없어요</div>';
+  const memoHtml=memos.length
+    ?memos.map(m=>`<div class="mgr-item" style="cursor:pointer" onclick="searchGo('${m.ds}')">
+        <div class="ci"><div class="cl">${esc(m.text)}</div>
+        <div class="ct">${fmtKoFull(m.ds)}${m.title?' · '+esc(m.title):''}</div></div>
+        <span class="ct">📅</span></div>`).join('')
+    :'<div class="ct">특이사항이 없어요</div>';
+  return `<div class="sec-title">📌 일정 ${evs.length}개</div>${evHtml}
+    <div class="sec-title">📝 특이사항 ${memos.length}개</div>${memoHtml}`;
+}
+function searchGo(ds){S.modal='day';jumpCal(ds);}
+
+// ════════════════════════════
+//  좌우로 밀어서 주·월 넘기기
+// ════════════════════════════
+let _sx=0,_sy=0,_sw=false;
+document.addEventListener('touchstart',e=>{
+  if(e.target.closest('input,textarea,select,.day-sel,.quick,.mdl,.ov')){_sw=false;return;}
+  _sx=e.touches[0].clientX;_sy=e.touches[0].clientY;_sw=true;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!_sw)return;_sw=false;
+  if(S.modal)return;
+  const dx=e.changedTouches[0].clientX-_sx,dy=e.changedTouches[0].clientY-_sy;
+  if(Math.abs(dx)<70||Math.abs(dy)>50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  if(S.tab==='week')weekNav(dx<0?1:-1);
+  else if(S.tab==='cal')calMove(dx<0?1:-1);
+},{passive:true});
 
 // ════════════════════════════
 //  공통 UI
