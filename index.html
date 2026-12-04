@@ -63,6 +63,10 @@ button{font-family:inherit;}
 .btn-main{width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:6px;}
 .add-btn{width:100%;padding:11px;border-radius:10px;border:2px dashed #C4B5FD;background:#F5F3FF;color:var(--accent);font-weight:800;font-size:14px;cursor:pointer;margin:4px 0 10px;}
 .empty{text-align:center;background:var(--card);border-radius:var(--r);padding:26px;color:var(--text2);font-size:14px;margin-bottom:8px;box-shadow:var(--shadow);}
+.wd-pill{min-width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.wd-pill.sun{background:var(--red);}
+.wd-pill.sat{background:var(--blue);}
+.tm{font-size:14px;color:var(--a3);font-weight:800;}
 .mgr-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;border:1.5px solid var(--border);margin-bottom:6px;background:#FAFAFA;}
 
 .meal-row{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;margin-bottom:6px;}
@@ -620,7 +624,7 @@ function rCal(){
   for(let d=1;d<=last;d++){
     const ds=`${y}-${pad(m)}-${pad(d)}`;
     const dow=(first+d-1)%7;
-    const its=itemsOn(ds);
+    const its=itemsOn(ds).filter(e=>e.category!=='school');   // 달력 칸에는 하교 제외 (팝업에는 표시)
     const hasMemo=Object.values(S.memos[ds]||{}).some(Boolean);
     const titles=its.slice(0,3).map(e=>`<div class="cal-tt" style="color:${colorOf(e)};background:${colorOf(e)}22">${esc(e.title)}</div>`).join('')
       +(its.length>3?`<div class="cal-more">+${its.length-3}개</div>`:'')
@@ -641,7 +645,9 @@ function rCal(){
 
 function rSet(){
   const fn=(EV_FILTERS.find(f=>f[0]===S.evFilter)||EV_FILTERS[0])[2];
-  const all=[...S.events].filter(fn).sort((a,b)=>a.start_date.localeCompare(b.start_date));
+  const wk=d=>{const i=parse(d).getDay();return i===0?7:i;};   // 월(1)~일(7)
+  const all=[...S.events].filter(fn).sort((a,b)=>
+    (wk(a.start_date)-wk(b.start_date))||tkey(a).localeCompare(tkey(b))||a.start_date.localeCompare(b.start_date));
   const fld=(k,l,t='text')=>`<div><label class="fl">${l}</label><input class="fi" type="${t}" value="${attr(S.stForm[k])}" oninput="S.stForm['${k}']=this.value"/></div>`;
   return `<div class="pad">
     <div class="sec-box">
@@ -662,9 +668,12 @@ function rSet(){
     <div class="sec-box">
       <div class="sec-title" style="margin-top:0">🗂 전체 일정 (${all.length})</div>
       <div class="chips" style="margin:0 0 10px">${EV_FILTERS.map(([k,l,f])=>`<button class="chip ${S.evFilter===k?'on':''}" onclick="setEvFilter('${k}')">${l} ${S.events.filter(f).length}</button>`).join('')}</div>
-      ${all.map(e=>`<div class="mgr-item"><div class="ci"><div class="cl">${esc(e.title)}</div>
-        <div class="ct">${e.start_date}${e.end_date?' ~ '+e.end_date:''} · ${esc(e.time||'시간 없음')} · ${catLbl(e)}${repLabel(e)?' · '+esc(repLabel(e)):''}</div></div>
-        <button class="ic-btn" onclick="openEdit('${e.id}')">✏️</button></div>`).join('')||'<div class="ct">등록된 일정이 없어요</div>'}
+      ${all.map(e=>{const di=parse(e.start_date).getDay();return `<div class="mgr-item">
+        <div class="wd-pill ${di===0?'sun':di===6?'sat':''}">${DAYS[di]}</div>
+        <div class="ci"><div class="cl">${esc(e.title)}</div>
+          <div class="ct"><span class="tm">⏰ ${esc(e.time||'시간 없음')}</span> · ${catLbl(e)}${repLabel(e)?' · '+esc(repLabel(e)):''}</div>
+          <div class="ct">${e.start_date}${e.end_date?' ~ '+e.end_date:''}</div></div>
+        <button class="ic-btn" onclick="openEdit('${e.id}')">✏️</button></div>`;}).join('')||'<div class="ct">등록된 일정이 없어요</div>'}
     </div>
   </div>`;
 }
