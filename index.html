@@ -11,21 +11,21 @@
 <meta name="theme-color" content="#5B21B6"/>
 <link rel="apple-touch-icon" href="icon.png"/>
 <link rel="manifest" href="manifest.json"/>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css"/>
 <style>
-:root{--bg:#F5F0FF;--card:#fff;--accent:#7C3AED;--a2:#9333EA;--a3:#5B21B6;--green:#059669;--yellow:#D97706;--red:#DC2626;--blue:#2563EB;--text:#1E1B4B;--text2:#6B7280;--text3:#9CA3AF;--border:#E5E7EB;--shadow:0 2px 12px rgba(124,58,237,.1);--r:14px;}
+:root{--bg:#F5F7FA;--card:#fff;--accent:#0F766E;--a2:#14B8A6;--a3:#115E59;--green:#059669;--yellow:#D97706;--red:#DC2626;--blue:#2563EB;--text:#111827;--text2:#6B7280;--text3:#9CA3AF;--border:#E5E7EB;--shadow:0 2px 12px rgba(124,58,237,.1);--r:14px;}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-body{font-family:'Nanum Gothic',sans-serif;background:var(--bg);min-height:100vh;padding-bottom:90px;color:var(--text);}
+body{font-family:'Pretendard','Nanum Gothic',sans-serif;background:var(--bg);min-height:100vh;padding-bottom:90px;color:var(--text);}
 button{font-family:inherit;}
-.hdr{background:linear-gradient(135deg,var(--a3),var(--accent) 60%,var(--a2));padding:max(44px,env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:100;}
-.hdr-school{font-size:11px;color:rgba(255,255,255,.7);}
-.hdr-name{font-size:20px;font-weight:800;color:#fff;}
-.hdr-sub{font-size:12px;color:rgba(255,255,255,.8);margin-top:3px;}
-.hdr-tel{color:#FFE082;font-weight:700;text-decoration:none;}
+.hdr{background:#fff;border-bottom:1px solid #E2E8F0;padding:max(44px,env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:100;}
+.hdr-school{font-size:11px;color:#64748B;}
+.hdr-name{font-size:20px;font-weight:800;color:#111827;}
+.hdr-sub{font-size:12px;color:#64748B;margin-top:3px;}
+.hdr-tel{color:#0F766E;font-weight:700;text-decoration:none;}
 .hdr-row{display:flex;justify-content:flex-end;margin-top:8px;gap:8px;}
 .hdr-btns{display:flex;gap:6px;}
-.hdr-btn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:700;}
-.hdr-btn.notif-on{background:rgba(255,255,255,.4);}
+.hdr-btn{background:#F1F5F9;border:1px solid #E2E8F0;color:#334155;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:700;}
+.hdr-btn.notif-on{background:#CCFBF1;color:#0F766E;}
 
 .dday-strip{display:flex;gap:8px;padding:10px 14px 2px;overflow-x:auto;}
 .dday-card{flex-shrink:0;border-radius:12px;padding:9px 14px;min-width:110px;cursor:pointer;color:#fff;}
@@ -45,6 +45,12 @@ button{font-family:inherit;}
 .banner-b{font-size:13px;font-weight:700;color:#3E2723;}
 
 .pad{padding:8px 14px 16px;}
+.today-sum{margin:10px 0 2px;background:#fff;border-radius:12px;padding:10px 13px;font-size:13px;color:#334155;box-shadow:var(--shadow);}
+.today-sum b{color:#0F766E;}
+.quick{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:450;background:#fff;border:1.5px solid #CBD5E1;border-radius:24px;display:flex;align-items:center;padding:4px 4px 4px 16px;box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.quick input{flex:1;border:none;outline:none;font-size:14px;font-family:inherit;background:transparent;min-width:0;}
+.quick button{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;}
+.cal-wrap{padding-bottom:150px;}
 .sec-title{font-size:13px;font-weight:800;color:var(--a3);margin:12px 0 8px;}
 .sec-box{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px;}
 .card{background:var(--card);border-radius:var(--r);border:1.5px solid var(--border);margin-bottom:8px;overflow:hidden;box-shadow:var(--shadow);}
@@ -143,7 +149,7 @@ button{font-family:inherit;}
 </head>
 <body>
 <div id="app"></div>
-<button class="fab" onclick="openAdd()" aria-label="일정 추가">＋</button>
+<button class="fab" id="fab" onclick="openAdd()" aria-label="일정 추가">＋</button>
 <div id="mroot"></div>
 <script>
 // ════════════════════════════
@@ -269,7 +275,7 @@ const S={
   memos:{},             // 날짜별 특이사항 { 'YYYY-MM-DD': {키:텍스트} }
   meals:{},             // 날짜별 식단 { 'YYYY-MM-DD': {breakfast,lunch,snack,dinner} }
   menuPool:DEF_MENU,
-  tab:'today',weekOff:0,evFilter:'all',viewDate:null,
+  tab:'cal',weekOff:0,evFilter:'all',viewDate:null,
   calYM:todayStr().slice(0,7),calSel:null,
   today:todayStr(),
   editMemo:null,memoTmp:'',mealFocus:'lunch',
@@ -631,7 +637,7 @@ function rCal(){
   for(let d=1;d<=last;d++){
     const ds=`${y}-${pad(m)}-${pad(d)}`;
     const dow=(first+d-1)%7;
-    const its=itemsOn(ds).filter(e=>e.category!=='school');   // 달력 칸에는 하교 제외 (팝업에는 표시)
+    const its=itemsOn(ds).filter(e=>e.category!=='school');   // 달력 칸에는 하교 제외
     const hasMemo=Object.values(S.memos[ds]||{}).some(Boolean);
     const titles=its.slice(0,3).map(e=>`<div class="cal-tt" style="color:${colorOf(e)};background:${colorOf(e)}22">${esc(e.title)}</div>`).join('')
       +(its.length>3?`<div class="cal-more">+${its.length-3}개</div>`:'')
@@ -639,15 +645,32 @@ function rCal(){
     cells+=`<div class="cal-day ${ds===S.today?'today':''} ${ds===S.calSel?'selected':''} ${dow===0?'sun':''} ${dow===6?'sat':''}" onclick="calSel('${ds}')">
       <div class="cal-dn">${d}</div>${titles}</div>`;
   }
+  const todayAll=itemsOn(S.today);
   const legend=Object.values(CATS).map(c=>`<span><i class="caldot" style="background:${c.c}"></i>${c.l.split(' ').slice(1).join(' ')}</span>`).join('');
-  return `<div class="pad">
+  return `<div class="pad cal-wrap">
+    <div class="today-sum">오늘 <b>${fmtKoFull(S.today)}</b> · 일정 ${todayAll.length}개</div>
     <div class="cal-nav"><button class="cal-nav-btn" onclick="calMove(-1)">‹</button><span class="cal-month">${y}년 ${m}월</span><button class="cal-nav-btn" onclick="calMove(1)">›</button></div>
     <div class="cal-grid">
       <div class="cal-dow">${DAYS.map((d,i)=>`<div class="cal-dow-cell" style="${i===0?'color:var(--red)':i===6?'color:var(--blue)':''}">${d}</div>`).join('')}</div>
       <div class="cal-days">${cells}</div>
     </div>
     <div class="legend">${legend}</div>
+  </div>
+  <div class="quick">
+    <input id="quickTitle" placeholder="제목만 쳐도 등록돼요 (${S.calSel?fmtKo(S.calSel):'오늘'})" onkeydown="if(event.key==='Enter')quickAdd()"/>
+    <button onclick="quickAdd()">등록</button>
   </div>`;
+}
+
+async function quickAdd(){
+  const t=(($('quickTitle')||{}).value||'').trim();
+  if(!t){showToast('제목을 입력해 주세요');return;}
+  const ds=S.calSel||S.today;
+  const hit=PRESETS.find(([n])=>t.includes(n));
+  const body={title:t,start_date:ds,end_date:null,time:null,category:hit?hit[1]:'etc',memo:null,is_multi_day:false,repeat_type:'none',show_dday:false,reads:{}};
+  try{await sbPost('events',body);showToast('✅ 등록됐어요');}
+  catch(e){showToast('⚠️ 등록 실패');console.error(e);}
+  await loadEvents();render();
 }
 
 function rSet(){
@@ -721,6 +744,7 @@ function render(){
 
   if(S.modal==='day')renderModal();
   updateBadge();
+  $('fab').style.display=S.tab==='cal'?'none':'flex';   // 달력 탭은 아래 입력줄 사용
   $('app').innerHTML=`
   <div class="hdr">
     <div class="hdr-school">${esc(st.schoolName)} ${esc(st.grade)} ${esc(st.classNum)}</div>
@@ -736,7 +760,7 @@ function render(){
   ${upHtml}
   ${body}
   <div class="bnav">
-    ${[['today','📋','오늘'],['week','📅','주간'],['cal','🗓️','달력'],['set','⚙️','설정']].map(([t,ico,lbl])=>`
+    ${[['cal','📅','달력'],['week','📆','주간'],['set','⚙️','설정']].map(([t,ico,lbl])=>`
       <button class="bnav-btn ${S.tab===t?'on':'off'}" onclick="setTab('${t}')"><span class="bnav-ico">${ico}</span><span class="bnav-lbl">${lbl}</span></button>`).join('')}
   </div>
   <div class="foot">실시간 동기화 · 3명이 같은 데이터를 함께 사용해요</div>`;
