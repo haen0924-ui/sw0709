@@ -105,11 +105,14 @@ button{font-family:inherit;}
 .fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));right:16px;z-index:400;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;font-size:28px;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.45);}
 
 .bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);border-top:1px solid var(--border);display:flex;z-index:500;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 20px rgba(0,0,0,.08);}
-.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;border:none;background:none;cursor:pointer;gap:2px;}
+.bnav-btn{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;border:none;background:none;cursor:pointer;gap:2px;}
+.bnav-btn.on{background:#F0FDFA;}
+.bnav-btn.on::before{content:'';position:absolute;top:0;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--accent);}
+.bnav-btn.on .bnav-ico{transform:scale(1.12);}
 .bnav-ico{font-size:21px;line-height:1;}
-.bnav-lbl{font-size:10px;font-weight:800;}
-.bnav-btn.on .bnav-lbl{color:var(--accent);}
-.bnav-btn.off .bnav-lbl{color:var(--text3);}
+.bnav-lbl{font-size:11px;font-weight:700;}
+.bnav-btn.on .bnav-lbl{color:var(--accent);font-weight:800;}
+.bnav-btn.off .bnav-lbl{color:#94A3B8;}
 
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:1000;}
 .mdl{background:#fff;border-radius:22px 22px 0 0;padding:0 18px calc(24px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:92vh;overflow-y:auto;}
@@ -272,7 +275,7 @@ const S={
   memos:{},             // 날짜별 특이사항 { 'YYYY-MM-DD': {키:텍스트} }
   meals:{},             // 날짜별 식단 { 'YYYY-MM-DD': {breakfast,lunch,snack,dinner} }
   menuPool:DEF_MENU,
-  tab:'cal',weekOff:0,evFilter:'all',viewDate:null,
+  tab:'week',weekOff:0,evFilter:'all',viewDate:null,
   calYM:todayStr().slice(0,7),calSel:null,
   today:todayStr(),
   editMemo:null,memoTmp:'',mealFocus:'lunch',
@@ -298,7 +301,8 @@ async function loadAll(silent=false){
     if(!kv.migrated_v2&&!S._migrating){S._migrating=true;await migrateV2(kv);S._migrating=false;}
     S.today=todayStr();
     await loadEvents();
-    await ensureRange(S.today,S.today,false);
+    const wk=weekDays();
+    await ensureRange(wk[0],wk[6],false);
   }catch(err){showToast('⚠️ 불러오기 실패');console.error(err);}
   S.loading=false;render();
 }
