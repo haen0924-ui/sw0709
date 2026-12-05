@@ -194,7 +194,7 @@ button{font-family:inherit;}
 .wk-d.sat{color:var(--blue);}
 .wk-it{font-size:13px;padding:3px 0 3px 8px;border-left:3px solid #CBD5E1;margin-bottom:4px;}
 .wk-c{min-width:0;}
-.home-pad{padding-bottom:150px;}
+.home-pad{padding-bottom:96px;}
 .hm-card{background:#0F766E;color:#fff;border-radius:22px;padding:18px 18px 14px;margin:6px 0 12px;cursor:pointer;}
 .hm-item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.3);display:flex;align-items:baseline;gap:12px;}
 .hm-item:last-of-type{border-bottom:none;}
@@ -261,7 +261,7 @@ button{font-family:inherit;}
 .wk-meal{font-size:12px;color:#334155;line-height:1.5;}
 .wk-meal b{display:inline-block;width:40px;color:#0F766E;}
 .tab-home .fab,.tab-cal .fab,.tab-meal .fab,.tab-beh .fab{display:none !important;}
-.tab-home .home-pad{padding-bottom:170px;}
+.tab-home .home-pad{padding-bottom:96px;}
 .beh-tabs{display:flex;gap:6px;margin:8px 0;}
 .beh-tab{flex:1;border:1.5px solid #CBD5E1;background:#fff;border-radius:14px;padding:9px 0;font-size:14px;font-weight:700;color:#334155;cursor:pointer;font-family:inherit;}
 .beh-tab.on{background:#0F766E;border-color:#0F766E;color:#fff;}
@@ -764,7 +764,7 @@ function weekRow(d){
 }
 function setWeekMode(m){S.weekMode=m;render();}
 
-const BEH_SLOTS=[['아침','7~9시'],['오전','9~12시'],['점심','12~14시'],['오후','14~18시'],['저녁','18~21시'],['밤','21시 이후']];
+const BEH_SLOTS=[['아침','7~9시'],['오전','9~12시'],['점심','12~14시'],['오후','14~18시'],['저녁','18~21시']];
 const BEH_LIST=['소리지르기','울음·떼쓰기','물건 던지기','자해(머리 치기 등)','때리기·깨물기','반복 행동(손 흔들기 등)','음식 거부','잠들기 어려움','감각 과민(귀막기 등)','자리 이탈(뛰쳐나감)','기타'];
 const BEH_LV=[[1,'약'],[2,'중'],[3,'강']];
 let BEH_DATE=null;
