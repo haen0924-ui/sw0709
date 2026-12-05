@@ -257,6 +257,9 @@ button{font-family:inherit;}
 .beh-rec-memo{font-size:13px;color:#475569;margin-top:3px;}
 .beh-mgr{background:#F8FAFC;border-radius:12px;padding:8px 10px;margin-bottom:6px;}
 .beh-mgr-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #E2E8F0;font-size:14px;}
+.wk-mhd{font-size:12px;font-weight:800;color:#0F766E;margin-top:6px;}
+.wk-meal{font-size:12px;color:#334155;line-height:1.5;}
+.wk-meal b{display:inline-block;width:40px;color:#0F766E;}
 </style>
 </head>
 <body>
@@ -724,12 +727,15 @@ function mealBox(ds){
 function weekRow(d){
   const p=parse(d),cls=p.getDay()===0?'sun':p.getDay()===6?'sat':'';
   const head=`<div class="wk-d ${cls}" onclick="pickViewDate('${d}')">${DAYS[p.getDay()]}<br>${p.getDate()}</div>`;
-  if(S.weekMode==='meal'){
-    const mm=S.meals[d]||{};
-    return `<div class="wk-row">${head}<div class="wk-c">${MEALS.map(([k,l,ph])=>`<label class="md-r"><span>${l}</span><input class="md-in" value="${attr(mm[k]||'')}" placeholder="${attr(ph)}" onchange="saveMeal('${d}','${k}',this.value)"/></label>`).join('')}</div></div>`;
-  }
   const its=itemsOn(d);
-  return `<div class="wk-row wk-click" onclick="pickViewDate('${d}')">${head}<div class="wk-c">${its.length?its.map(e=>`<div class="wk-it" style="border-left-color:${colorOf(e)}"><b>${esc(e.time||'')}</b> ${esc(e.title)}</div>`).join(''):'<span class="ct">일정 없음</span>'}</div></div>`;
+  const sched=its.length?its.map(e=>`<div class="wk-it" style="border-left-color:${colorOf(e)}"><b>${esc(e.time||'')}</b> ${esc(e.title)}</div>`).join(''):'<span class="ct">일정 없음</span>';
+  const mm=S.meals[d]||{};
+  const LBL=[['breakfast','아침'],['lunch','점심'],['snack','간식'],['dinner','저녁']];
+  const meals=LBL.map(([k,l])=>{
+    const it=(mm[k]||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+    return it.length?`<div class="wk-meal"><b>${l}</b> ${it.map(x=>esc(x)).join(' · ')}</div>`:'';
+  }).join('');
+  return `<div class="wk-row wk-click" onclick="pickViewDate('${d}')">${head}<div class="wk-c">${sched}${meals?`<div class="wk-mhd">🍱 식단</div>${meals}`:''}</div></div>`;
 }
 function setWeekMode(m){S.weekMode=m;render();}
 
@@ -907,7 +913,6 @@ function rWeek(){
         </div>
         ${mealBox(vd)}
         <div class="sec-title">🗓 1주일 한눈에</div>
-        ${seg}
         ${days.map(weekRow).join('')}
         ${inst.length?`<div class="sec-title">📆 이번 주 학사·진료·휴교</div><div class="sec-box" style="padding:6px 14px">${inst.map(e=>`<div style="padding:7px 0;border-bottom:1px solid #F3F4F6;font-size:12px"><b style="color:${colorOf(e)}">${fmtKo(e.start_date)}</b> ${esc(e.title)}</div>`).join('')}</div>`:''}
       </div>
@@ -1027,12 +1032,12 @@ function render(){
     })():'';
 
   if(S.modal==='day')renderModal();
-  $('fab').style.display=(S.tab==='cal'||S.tab==='meal'||S.tab==='beh')?'none':'flex';   // 달력 탭은 아래 입력줄 사용
+  $('fab').style.display=(S.tab==='cal'||S.tab==='meal'||S.tab==='beh'||S.tab==='home')?'none':'flex';   // 달력 탭은 아래 입력줄 사용
   $('app').innerHTML=`
   <div class="hdr">
     <div class="hdr-top"><button class="menu-btn" onclick="toggleMenu()">☰ 메뉴</button><span class="hdr-cur">${({home:'홈',week:'주간 일정',cal:'월간 달력',meal:'식단표',beh:'행동기록',set:'설정'})[S.tab]||''}</span></div>
     <div class="hdr-school">${esc(st.schoolName)} ${esc(st.grade)} ${esc(st.classNum)}</div>
-    <div class="hdr-name">🌟 ${esc(st.childName)} 생활기록</div>
+    <div class="hdr-name" onclick="setTab('home')" style="cursor:pointer">🌟 ${esc(st.childName)} 생활기록</div>
     <div class="hdr-sub">담임 ${esc(st.teacherName)} 선생님 <a class="hdr-tel" href="tel:${tel}">📞 ${esc(st.teacherPhone)}</a></div>
     <div class="hdr-row"><div class="hdr-btns">
       <button class="hdr-btn" onclick="openSearch()" aria-label="검색">🔍</button>
