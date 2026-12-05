@@ -1111,6 +1111,8 @@ function openSearch(){
 function searchHtml(){
   const q=(S.searchQ||'').trim().toLowerCase();
   if(!q)return '<div class="ct" style="padding:10px">제목, 종류, 메모, 특이사항 내용으로 찾아요</div>';
+  if(S.tab==='meal')return mealSearchHtml(q);
+  if(S.tab==='beh')return behSearchHtml(q);
   const evs=S.events.filter(e=>[e.title,e.memo,catLbl(e)].some(v=>String(v||'').toLowerCase().includes(q)))
     .sort((a,b)=>a.start_date.localeCompare(b.start_date));
   const memos=[];
@@ -1137,6 +1139,36 @@ function searchHtml(){
   return `<div class="sec-title">📌 일정 ${evs.length}개</div>${evHtml}
     <div class="sec-title">📝 특이사항 ${memos.length}개</div>${memoHtml}`;
 }
+function mealSearchHtml(q){
+  const LBL={breakfast:'아침',lunch:'점심',snack:'간식',dinner:'저녁'};
+  const hits=[];
+  Object.keys(S.meals||{}).sort().forEach(ds=>{
+    Object.entries(LBL).forEach(([k,l])=>{
+      const v=String((S.meals[ds]||{})[k]||'');
+      if(v.toLowerCase().includes(q))hits.push({ds,l,v});
+    });
+  });
+  const body=hits.length?hits.map(h=>`<div class="mgr-item" style="cursor:pointer" onclick="calSel('${h.ds}')">
+      <div class="ci"><div class="cl">${esc(h.v)}</div><div class="ct">${fmtKoFull(h.ds)} · ${h.l}</div></div>
+      <span class="ct">🍱</span></div>`).join(''):'<div class="ct">찾는 식단이 없어요</div>';
+  return `<div class="sec-title">🍱 식단 ${hits.length}개</div>${body}`;
+}
+function behSearchHtml(q){
+  const hits=[];
+  Object.keys(S.beh||{}).forEach(ds=>{
+    (S.beh[ds]||[]).forEach(r=>{
+      const txt=[r.name,r.memo,r.before,r.after].map(x=>String(x||'')).join(' ').toLowerCase();
+      if(txt.includes(q))hits.push({ds,r});
+    });
+  });
+  hits.sort((a,b)=>b.ds.localeCompare(a.ds));
+  const body=hits.length?hits.map(({ds,r})=>`<div class="mgr-item" style="cursor:pointer" onclick="behGo('${ds}')">
+      <div class="ci"><div class="cl">${esc(r.name)} · ${esc((BEH_LV.find(x=>x[0]===r.lv)||[0,''])[1])}</div>
+      <div class="ct">${fmtKoFull(ds)} · ${esc(r.slot)}${r.memo?' · '+esc(r.memo):''}</div></div>
+      <span class="ct">📝</span></div>`).join(''):'<div class="ct">찾는 기록이 없어요</div>';
+  return `<div class="sec-title">📝 행동기록 ${hits.length}개</div>${body}`;
+}
+function behGo(ds){closeModal();BEH_DATE=ds;BEH.view='rec';setTab('beh');}
 function searchGo(ds){S.modal='day';jumpCal(ds);}
 
 // ════════════════════════════
