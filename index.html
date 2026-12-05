@@ -284,7 +284,7 @@ button{font-family:inherit;}
 .dy-col span{font-size:10px;color:#334155;}
 .dy-bar{width:100%;background:#5EEAD4;border-radius:4px 4px 0 0;}
 .dy-col small{font-size:10px;color:#64748B;margin-top:2px;}
-.hdr-date{font-size:13px;color:#0F766E;font-weight:700;margin-top:4px;}
+.hdr-date{font-size:14px;color:#0F766E;font-weight:700;margin-top:10px;}
 </style>
 </head>
 <body>
@@ -1087,11 +1087,11 @@ function render(){
     <div class="hdr-school">${esc(st.schoolName)} ${esc(st.grade)} ${esc(st.classNum)}</div>
     <div class="hdr-name" onclick="setTab('home')" style="cursor:pointer">🌟 ${esc(st.childName)} 생활기록</div>
     <div class="hdr-sub">담임 ${esc(st.teacherName)} 선생님 <a class="hdr-tel" href="tel:${tel}">📞 ${esc(st.teacherPhone)}</a></div>
-    <div class="hdr-date">${fmtKoFull(S.today)}</div>
     <div class="hdr-row"><div class="hdr-btns">
       <button class="hdr-btn" onclick="openSearch()" aria-label="검색">🔍</button>
       <button class="hdr-btn" onclick="loadAll()">🔄</button>
     </div></div>
+    <div class="hdr-date">${fmtKoFull(S.today)}</div>
   </div>
   ${ddayHtml}
   ${holHtml}
