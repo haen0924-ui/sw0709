@@ -17,7 +17,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{font-family:'Pretendard','Nanum Gothic',sans-serif;background:var(--bg);min-height:100vh;padding-bottom:90px;color:var(--text);}
 button{font-family:inherit;}
-.hdr{background:#fff;border-bottom:1px solid #E2E8F0;padding-left:max(18px,calc(50% - var(--maxw)/2 + 18px));padding-right:max(18px,calc(50% - var(--maxw)/2 + 18px));padding:max(44px,env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:100;}
+.hdr{background:#fff;border-bottom:1px solid #E2E8F0;padding-left:max(18px,calc(50% - var(--maxw)/2 + 18px));padding-right:max(18px,calc(50% - var(--maxw)/2 + 18px));padding:max(64px,calc(env(safe-area-inset-top) + 20px)) 18px 14px;position:sticky;top:0;z-index:100;}
 .hdr-school{font-size:11px;color:#64748B;}
 .hdr-name{font-size:20px;font-weight:800;color:#111827;}
 .hdr-sub{font-size:12px;color:#64748B;margin-top:3px;}
@@ -211,13 +211,19 @@ button{font-family:inherit;}
 .mt-top{display:flex;align-items:center;gap:10px;padding:6px 0 4px;}
 .mt-back{border:1.5px solid #CBD5E1;background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
 .mt-title{font-size:16px;font-weight:800;}
-.mt-grid{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;background:#fff;}
+.mt-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;background:#fff;}
 .mt-head{background:#0F766E;color:#fff;text-align:center;font-size:13px;font-weight:700;padding:6px 0;}
-.mt-cell{min-height:110px;border-top:1px solid #E2E8F0;border-left:1px solid #E2E8F0;padding:0 0 6px;cursor:pointer;background:#fff;min-width:0;}
+.mt-cell{min-height:96px;border-top:1px solid #E2E8F0;border-left:1px solid #E2E8F0;padding:0 0 6px;cursor:pointer;background:#fff;min-width:0;}
 .mt-empty{background:#F8FAFC;cursor:default;}
 .mt-dn{background:#60A5FA;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:2px 0;}
 .mt-dn.today{background:#0F766E;}
-.mt-items{padding:4px 4px 0;font-size:11px;line-height:1.45;color:#1F2937;word-break:keep-all;}
+.mt-items{padding:3px 3px 0;font-size:10.5px;line-height:1.4;color:#1F2937;word-break:break-all;}
+.mt-slot{margin-bottom:4px;}
+.mt-lbl{display:inline-block;font-size:9px;font-weight:800;color:#0F766E;background:#F0FDFA;border-radius:4px;padding:0 3px;margin-bottom:1px;}
+.mt-head.sat{background:#1D4ED8;}
+.mt-head.sun{background:#B91C1C;}
+.mt-dn.sat{background:#3B82F6;}
+.mt-dn.sun{background:#EF4444;}
 .hdr-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
 .menu-btn{border:1.5px solid #CBD5E1;background:#fff;border-radius:14px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
 .hdr-cur{font-size:13px;color:#0F766E;font-weight:700;}
@@ -818,7 +824,10 @@ function rHome(){
   const list=its.length
     ?its.map(e=>`<div class="hm-item"><div class="hm-time">${esc(e.time||'시간 없음')}</div><div class="hm-title">${esc(e.title)}</div></div>`).join('')
     :'<div class="hm-empty">오늘은 일정이 없어요</div>';
-  const meals=[['lunch','점심'],['snack','간식']].map(([k,l])=>`<div class="hm-meal"><b>${l}</b> ${m[k]?esc(m[k]):'<span class="ct">아직 없어요</span>'}</div>`).join('');
+  const meals=[['breakfast','아침'],['lunch','점심'],['snack','간식'],['dinner','저녁']].map(([k,l])=>{
+    const items=(m[k]||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+    return `<div class="hm-meal"><b>${l}</b> ${items.length?items.map(x=>esc(x)).join(' · '):'<span class="ct">아직 없어요</span>'}</div>`;
+  }).join('');
   return `<div class="pad home-pad">
     <div class="hm-card" onclick="calSel('${ds}')">
       ${list}
@@ -842,33 +851,35 @@ function mealMove(n){
   const[y,m]=(S.mealYM||S.today.slice(0,7)).split('-').map(Number);
   S.mealYM=fmt(new Date(y,m-1+n,1)).slice(0,7);render();
 }
-function rMeal(){
-  if(!S.mealYM)S.mealYM=S.today.slice(0,7);
-  const[y,m]=S.mealYM.split('-').map(Number);
+function mealGrid(ym){
+  const[y,m]=ym.split('-').map(Number);
   const last=new Date(y,m,0).getDate();
-  const wk=[];                                  // 월~금 날짜만
-  for(let d=1;d<=last;d++){const w=new Date(y,m-1,d).getDay();if(w>=1&&w<=5)wk.push({d,ds:`${y}-${pad(m)}-${pad(d)}`});}
-  const firstW=new Date(y,m-1,1).getDay();
-  const blanks=(firstW>=1&&firstW<=5)?firstW-1:0;
-  const cells=[...Array(blanks).fill(null),...wk];
-  while(cells.length%5)cells.push(null);
+  const off=(new Date(y,m-1,1).getDay()+6)%7;      // 월요일=0
+  const cells=[...Array(off).fill(null)];
+  for(let d=1;d<=last;d++)cells.push({d,ds:`${y}-${pad(m)}-${pad(d)}`});
+  while(cells.length%7)cells.push(null);
+  const LBL=[['breakfast','아침'],['lunch','점심'],['snack','간식'],['dinner','저녁']];
   const body=cells.map(c=>{
     if(!c)return '<div class="mt-cell mt-empty"></div>';
     const m2=S.meals[c.ds]||{};
-    const items=['breakfast','lunch','snack','dinner'].flatMap(k=>(m2[k]||'').split(/[,\n]/)).map(x=>x.trim()).filter(Boolean);
-    const isT=c.ds===S.today;
+    const slots=LBL.map(([k,l])=>{
+      const items=(m2[k]||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+      return items.length?`<div class="mt-slot"><div class="mt-lbl">${l}</div>${items.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'';
+    }).join('');
+    const dow=(off+c.d-1)%7;
     return `<div class="mt-cell" onclick="calSel('${c.ds}')">
-      <div class="mt-dn ${isT?'today':''}">${c.d}</div>
-      <div class="mt-items">${items.map(x=>`<div>${esc(x)}</div>`).join('')}</div>
-    </div>`;
+      <div class="mt-dn ${c.ds===S.today?'today':''} ${dow===5?'sat':dow===6?'sun':''}">${c.d}</div>
+      <div class="mt-items">${slots}</div></div>`;
   }).join('');
+  return `<div class="mt-grid">${['월','화','수','목','금','토','일'].map((x,i)=>`<div class="mt-head ${i===5?'sat':i===6?'sun':''}">${x}</div>`).join('')}${body}</div>`;
+}
+function rMeal(){
+  if(!S.mealYM)S.mealYM=S.today.slice(0,7);
+  const[y,m]=S.mealYM.split('-').map(Number);
   return `<div class="pad meal-pad">
     <div class="mt-top"><button class="mt-back" onclick="setTab('home')">‹ 홈</button><span class="mt-title">🍱 ${y}년 ${m}월 식단</span></div>
     <div class="cal-nav"><button class="cal-nav-btn" onclick="mealMove(-1)">‹</button><span class="cal-month">${m}월</span><button class="cal-nav-btn" onclick="mealMove(1)">›</button></div>
-    <div class="mt-grid">
-      ${['월','화','수','목','금'].map(x=>`<div class="mt-head">${x}</div>`).join('')}
-      ${body}
-    </div>
+    ${mealGrid(S.mealYM)}
     <div class="ct" style="text-align:center;margin-top:8px">날짜를 누르면 그날 식단을 고칠 수 있어요</div>
   </div>`;
 }
